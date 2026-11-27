@@ -30,6 +30,8 @@ python3 scripts/install.py --target all --scope project --project-dir "/내/프�
 
 Kiro에는 같은 범위의 `.kiro/agents/human-ton.json`도 설치됩니다. 이 전용 에이전트는 `skill://` 리소스로 스킬을 읽습니다. 파일을 읽고 편집하는 도구가 있으며, 읽기만 자동으로 허용합니다.
 
+설치 옵션의 기본값은 `--target all --scope project`입니다. 프로젝트 범위에서 `--project-dir`를 생략하면 명령을 실행한 폴더에 설치합니다. `--project-dir`는 개인 설치와 함께 쓸 수 없습니다. 전체 옵션과 종료 코드는 [설치 도구 참고](docs/reference/installer.md)에 정리했습니다.
+
 이미 같은 내용이 설치되어 있으면 건너뜁니다. 기존 내용과 다르면 설치를 멈춥니다. 업데이트하려면 `--replace`를 붙이세요. 이전 내용을 설치 기준 폴더의 `.human-ton/backups/`에 보관한 뒤 교체합니다. 백업 폴더는 스킬을 찾는 경로 밖에 있습니다.
 
 직접 설치하려면 `skills/human-ton` **폴더 전체**를 위 표의 경로로 복사하세요. 스킬을 사용하는 데는 Python이 꼭 필요하지 않습니다.
@@ -98,8 +100,25 @@ python3 skills/human-ton/scripts/check_literals.py original.md revised.md \
 
 이 도구는 찾아낸 문자열 가운데 무엇이 추가되거나 빠졌는지 확인합니다. 뜻이 같은지, 글이 자연스러운지는 판단하지 않습니다. 확인할 수 있는 범위는 [문자열 대조 안내](skills/human-ton/references/literal-checks.md)에 정리했습니다.
 
+JSON 출력 항목과 종료 코드는 [문자열 대조 도구 참고](docs/reference/literal-checker.md)에서 확인할 수 있습니다.
+
+## 동작 구조
+
+호스트 에이전트가 공통 스킬과 필요한 참고 문서를 읽고 원고를 편집합니다. Python 도구는 설치와 선택적인 문자열 대조를 담당합니다.
+
+```mermaid
+flowchart LR
+    A["원고와 요청"] --> B["SKILL.md"]
+    B --> C["필요한 참고 문서"]
+    C --> D["윤문과 원문 대조"]
+    D --> E["요청한 형식의 결과"]
+```
+
+설치 원본과 도구별 설정의 관계는 [아키텍처](docs/architecture.md)에서 확인할 수 있습니다.
+
 ## 구성과 검증
 
+- [문서 안내](docs/README.md): 시작 안내, 설계, 운영 절차와 구현 참고
 - [SKILL.md](skills/human-ton/SKILL.md): 공통 편집 절차와 출력 기준
 - [references](skills/human-ton/references): 한국어와 영어의 편집 기준, 리듬과 말투에 관한 설명, 예시와 참고 자료
 - [설치 도구](scripts/install.py): 스킬 복사, 기존 파일과의 충돌 확인, 백업
@@ -113,11 +132,15 @@ python3 skills/human-ton/scripts/check_literals.py original.md revised.md \
 python3 -m unittest discover -s tests -v
 ```
 
+개발 환경과 임시 설치 확인 절차는 [시작 안내](docs/onboarding.md)에, 변경 검증과 리뷰 준비는 [기여 안내](CONTRIBUTING.md)에 정리했습니다.
+
 ## 제거와 복원
 
 스킬을 제거하려면 설치 표에 있는 **`human-ton` 폴더만** 삭제하세요. Kiro는 같은 범위의 `agents/human-ton.json`도 삭제합니다.
 
 교체 전 상태로 돌아가려면 `.human-ton/backups/`에 보관된 항목을 원래 경로로 복원하세요.
+
+업데이트와 복원 시 확인할 경로, 설치 오류별 조치는 [설치 운영 안내](docs/runbooks/installation.md)를 참고하세요.
 
 ## 참고한 자료와 라이선스
 
